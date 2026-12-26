@@ -16,6 +16,24 @@ their choice. The protocol is secure if they can never recover the secret.
 As in the paper, the operators and their cancellation rules, such as `D_u E_u = 1`, are parameters:
 any finite `Vocabulary` will do.
 
+## Gaps in the paper
+
+The paper's results are correct as stated. Formalizing them exposed these gaps in the text:
+
+1. **An empty first word is not handled** (p. 63). The definition of a protocol allows `α₁` to be empty,
+   which means that the plaintext is sent in the clear. The automaton then needs a path from state 0 to
+   state 1 with no edges, which does not exist, so the algorithm would call the protocol secure. `safe`
+   in [`Checker.lean`](DolevEvenKarp1982/Checker.lean) treats this case apart.
+2. **How a word cancels is taken for granted** (p. 65). The proof of Theorem 1 assumes that a word that
+   cancels completely, starting with `σ`, has the form `σ w₁ τ w₂`, where `σ` cancels `τ` and both `w₁`
+   and `w₂` cancel completely. This is true, but the paper gives no argument. It is proved in
+   [`Collapse.lean`](DolevEvenKarp1982/Collapse.lean) (`red_nil_iff_null`).
+3. **The definition of security does not carry over to weaker saboteurs** (pp. 61-62). The paper mentions
+   weaker saboteurs, and defines security by the first message only. For one of them, that definition
+   misses an attack: see
+   [below](#why-the-first-message-is-enough-and-when-it-is-not). For the saboteur that the paper
+   studies, the definition is right.
+
 ## Results
 
 **The checker is right**, for any number of users and saboteurs.
