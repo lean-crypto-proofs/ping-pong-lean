@@ -69,6 +69,17 @@ definition: they can use every word. The paper mentions that the first word coul
 differ: `signed_insecure` and `signed_secure` give a protocol that is insecure for `k = 0` and secure
 for `k = 1`.
 
+## Why the first message is enough, and when it is not
+
+The paper defines security by the first message only. This loses nothing, because the saboteur can turn
+the first message into any later one with the protocol's own words (p. 62). `secure_iff_messages` proves
+it for `k ≤ 1`.
+
+The paper also mentions a weaker saboteur, who can effect `αᵢ[X, Y]` only if he is `X` (p. 61). For him
+the argument does not apply, and security has to be defined by all the messages. In the protocol
+`reveal`, `S` sends `E_R(M S)` and `R` answers `M`. This saboteur cannot recover `M` from the first
+message (`reveal_first_message`), but the second message is `M` itself (`reveal_second_message`).
+
 ## Contents
 
 | File | Contents |
@@ -78,7 +89,7 @@ for `k = 1`.
 | [`ThreeUsers.lean`](DolevEvenKarp1982/ThreeUsers.lean) | Three users are enough; later messages add nothing (`secure_iff_messages`) |
 | [`Saturate.lean`](DolevEvenKarp1982/Saturate.lean) | The algorithm of Section III, its correctness (Theorem 1) and its cost (Theorem 2) |
 | [`Checker.lean`](DolevEvenKarp1982/Checker.lean) | The automaton of a protocol, the checker and the main theorems |
-| [`Examples.lean`](DolevEvenKarp1982/Examples.lean) | The paper's examples |
+| [`Examples.lean`](DolevEvenKarp1982/Examples.lean) | The paper's examples, and the protocols of the two sections above |
 
 ## The proof
 

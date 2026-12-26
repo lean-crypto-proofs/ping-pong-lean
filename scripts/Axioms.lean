@@ -16,6 +16,8 @@ open Lean
 #print axioms DolevEvenKarp1982.Protocol.ticks_le
 #print axioms DolevEvenKarp1982.Examples.example2_secure
 #print axioms DolevEvenKarp1982.Examples.saturate_figure2
+#print axioms DolevEvenKarp1982.Examples.reveal_first_message
+#print axioms DolevEvenKarp1982.Examples.reveal_second_message
 
 run_cmd do
   let env ← getEnv

@@ -6,6 +6,7 @@ Authors: Rodrigo Nogueira
 module
 
 public import DolevEvenKarp1982.Checker
+import Mathlib.Tactic.FinCases
 
 /-!
 # Examples
@@ -89,5 +90,53 @@ theorem signed_secure (hxy : x ≠ y) (hx : x ∉ C) (hy : y ∉ C) (hC : C.None
     signed.Secure 1 x y C := by
   rw [Protocol.secure_iff_check _ _ hxy hx hy hC]
   decide +kernel
+
+/-! ### The later messages
+
+The paper defines security by the first message only, because a saboteur who holds a later message
+could have obtained it from the first one, with the words `α₂[S, R], …, αᵢ[S, R]` (p. 62, and
+`Protocol.secure_iff_messages`). This needs a saboteur who can effect those words. The paper also
+mentions a weaker saboteur, who can effect `αᵢ[X, Y]` only if he is `X` (p. 61). For him the first
+message is not enough: security has to be defined by all the messages. -/
+
+/-- `S` sends `E_R(M S)` and `R`, after checking the name, answers `M`. -/
+def reveal : Protocol publicKey where
+  steps := [[enc R, ins S], [del S, dec R]]
+
+/-- The words `αᵢ[z, b]` of the conversations that `z` starts. -/
+def started {V : Vocabulary} (T : Protocol V) (z : U) : Language (Op V U) :=
+  {w | ∃ (i : ℕ) (hi : i < T.steps.length) (b : U), b ≠ z ∧ w = word T.steps[i] z b}
+
+/-- A saboteur who can effect only the words of the conversations he starts cannot recover the
+plaintext from the first message of `reveal`. -/
+theorem reveal_first_message :
+    ¬ ∃ γ ∈ KStar.kstar (Protocol.ownWords publicKey {2} + started reveal (2 : Fin 3)),
+      Red Op.Cancels (γ ++ reveal.message 0 1 0 (by decide)) [] := by
+  have h : wordsOf ((Protocol.ownList publicKey).map (fun o => [o]) ++
+      reveal.steps.flatMap fun w => [word w 2 0, word w 2 1]) =
+      Protocol.ownWords publicKey {2} + started reveal (2 : Fin 3) := by
+    ext w
+    refine List.mem_append.trans (or_congr ?_ ?_)
+    · simp only [List.mem_map, Protocol.mem_ownList]
+      exact ⟨fun ⟨o, ho, h⟩ => ⟨o, ho, h.symm⟩, fun ⟨o, ho, h⟩ => ⟨o, ho, h.symm⟩⟩
+    · simp only [List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
+      constructor
+      · rintro ⟨_, hw, h⟩
+        obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hw
+        rcases h with h | h
+        exacts [⟨i, hi, 0, by decide, h⟩, ⟨i, hi, 1, by decide, h⟩]
+      · rintro ⟨i, hi, b, hb, rfl⟩
+        refine ⟨_, List.getElem_mem hi, ?_⟩
+        fin_cases b
+        exacts [.inl rfl, .inr rfl, absurd rfl hb]
+  rw [← h]
+  refine safe_iff.1 ?_
+  decide +kernel
+
+/-- The second message of `reveal` is the plaintext. -/
+theorem reveal_second_message (x y : U) :
+    Red Op.Cancels (reveal.message x y 1 (by decide)) [] :=
+  .head (.cancel [del x] [ins x] (a := dec y) (b := enc y) ⟨rfl, rfl⟩)
+    (.single (.cancel [] [] (a := del x) (b := ins x) ⟨rfl, rfl⟩))
 
 end DolevEvenKarp1982.Examples
