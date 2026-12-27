@@ -2,7 +2,7 @@ name = "ping_pong"
 version = "0.1.0"
 description = "A verified security checker for two-party ping-pong protocols, after Dolev, Even and Karp (1982)"
 keywords = ["cryptography", "protocols", "security", "dolev-yao", "decision-procedure"]
-homepage = "https://github.com/rodrigobnogueira/ping-pong-lean"
+homepage = "https://github.com/lean-crypto-proofs/ping-pong-lean"
 license = "Apache-2.0"
 defaultTargets = ["DolevEvenKarp1982"]
 
